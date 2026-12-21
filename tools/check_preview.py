@@ -24,8 +24,13 @@ def preview(root, *args):
         info = json.loads(result.stdout)
     except json.JSONDecodeError:
         raise ValueError("Run sapling preview --status in the study and check its first error.") from None
+    if info.get("status") == "STALE":
+        raise ValueError(
+            "Stale preview. Return to the editor terminal that built it. Run sapling preview "
+            "--status in the study folder. If the inputs or tools changed, rerun sapling preview."
+        )
     require(result.returncode == 0 and info.get("status") == "COMPLETE",
-            "Preview incomplete or stale. Check sapling preview --status before continuing.")
+            "Preview incomplete. Check sapling preview --status in the study folder.")
     require(info.get("purpose") == "DUMMY" and info.get("final") is False,
             "This exercise accepts a non-final dummy preview only.")
     return info

@@ -100,7 +100,7 @@ Continue with [the first draft](https://protocol-to-dashboard.pages.dev/sap/new-
 | --- | --- |
 | The study folder already exists | For an existing run, enter its folder and use `sapling preview --status`. For a new run, choose a fresh name and use it in the checker too. |
 | You chose **Try the SAP-to-Dashboard Example** | The editor creates `sapling-dashboard-example`, possibly with a suffix. Use its folder name as the checker's argument. The separate **Open the Sample Study** exercise has only 30 people per arm. |
-| `LAB CHECK` or a stale trace | Check the first message, current folder, seed, run ID and the `DUMMY` marker. Use a fresh example for comparison. Leave the old run intact. |
+| `LAB CHECK` or a stale trace | In the editor that created the example, go back to `MyFirstStudy` and run `sapling preview --status`. Different Node.js versions can make the same study appear stale. If the inputs or tools changed, rerun `sapling preview` there. Use the new run ID. Leave the old run intact. |
 | `DATA CHECK` | A pilot file differs. Verify the source or download the lab to a fresh folder. Keep the existing file for diagnosis. |
 | Dashboard checks pass and decisions remain | Record what was checked, what is unresolved and who must decide. Never mark the dummy run final. |
 
