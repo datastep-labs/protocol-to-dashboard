@@ -1,19 +1,44 @@
 #!/usr/bin/env bash
-# The SDTM data of the CDISC pilot study (cdiscpilot01), from the PhUSE scripts repository
-# (https://github.com/phuse-org/phuse-scripts, folder data/sdtm/cdiscpilot01, MIT licence), into data/sdtm/.
-# About 100 MB. Run from the lab folder: bash tools/get-data.sh
+# Run from the lab root. Only the public PhUSE teaching files named below are fetched.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p data/sdtm
-base="https://raw.githubusercontent.com/phuse-org/phuse-scripts/master/data/sdtm/cdiscpilot01"
-for d in dm ae ds ex lb mh qs sv vs cm suppdm suppae suppds; do
-  if [ ! -s "data/sdtm/$d.xpt" ]; then curl -sfL --retry 3 -o "data/sdtm/$d.xpt" "$base/$d.xpt"; fi
-done
-cat > data/sdtm/SOURCE.md <<'MD'
-# Source of the data
+revision=8a2c15d843a88f01299904b8aae0a7cbd5cf3239
+base="https://raw.githubusercontent.com/phuse-org/phuse-scripts/$revision/data/sdtm/cdiscpilot01"
 
-The SDTM data of the CDISC pilot study (cdiscpilot01), from https://github.com/phuse-org/phuse-scripts, folder
-`data/sdtm/cdiscpilot01` (MIT licence). Downloaded by `tools/get-data.sh`, unchanged. Public example data: no real
-patient.
-MD
-echo "DATA PASS: $(ls data/sdtm/*.xpt | wc -l | tr -d ' ') SDTM domains in data/sdtm"
+verify_domain() {
+  python3 - "$1" "$2" <<'PY'
+import hashlib
+from pathlib import Path
+import sys
+path, digest = Path(sys.argv[1]), sys.argv[2]
+with path.open("rb") as stream:
+    h = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        h.update(chunk)
+if h.hexdigest() != digest:
+    sys.exit(f"DATA CHECK | {path} differs from the lab copy. Check the source. Try a fresh lab folder.")
+PY
+}
+
+part=""
+trap 'if [[ -n "$part" ]]; then rm -f "$part"; fi' EXIT
+count=0
+while read -r digest name; do
+  [[ "$digest" =~ ^[0-9a-f]{64}$ && "$name" =~ ^[a-z]+\.xpt$ ]] || { echo "Invalid lab manifest entry" >&2; exit 1; }
+  dest="data/sdtm/$name"
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    verify_domain "$dest" "$digest"
+  else
+    printf 'Fetching %s\n' "$name"
+    part=$(mktemp "$dest.part.XXXXXXXX")
+    curl -fsSL --retry 3 --connect-timeout 20 -o "$part" "$base/$name"
+    verify_domain "$part" "$digest"
+    mv -n "$part" "$dest"
+    if [[ -e "$part" ]]; then echo "Another download is using $dest. Run again when it finishes." >&2; exit 1; fi
+    part=""
+  fi
+  count=$((count+1))
+done < tools/pilot.sha256
+[[ "$count" = 13 ]] || { echo "Expected 13 entries in tools/pilot.sha256" >&2; exit 1; }
+echo "DATA PASS: $count SDTM domains in data/sdtm"

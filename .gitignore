@@ -1,3 +1,8 @@
 data/sdtm/*.xpt
+data/sdtm/*.part.*
 pilot/
+MyFirstStudy/
+sapling-dashboard-example*/
+sapling-sample-study*/
 .Rhistory
+__pycache__/

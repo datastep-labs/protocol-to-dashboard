@@ -30,7 +30,8 @@
         },
         "workbench.editor.empty.hint": "hidden",
         "terminal.integrated.defaultProfile.linux": "bash",
-        "security.workspace.trust.enabled": false,
+        "sapling.ai.provider": "none",
+        "sapling.ai.prepare": false,
         "chat.disableAIFeatures": true,
         "workbench.secondarySideBar.defaultVisibility": "hidden"
       }
